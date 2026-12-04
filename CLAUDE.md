@@ -1,10 +1,11 @@
 # Freesound Finder for the web
 
-Daniel's phone version of Blake's desktop Freesound Finder
+The phone version of Blake's desktop Freesound Finder
 (`projects/FreesoundFinder`): search freesound.org, hear each sound as you
-land on it, read details, download with credits. Daniel uses an iPhone with
-VoiceOver and a braille display. He logs in with **his own** Freesound
-account. Served from GitHub Pages at
+land on it, read details, download with credits. Built for Daniel, and both
+Blake and Daniel use it on their iPhones with VoiceOver (Daniel also with a
+braille display). Each signs in with **their own** Freesound account; the
+login lives only on that phone, so one page serves them both. Served from GitHub Pages at
 https://musicmyxtress.github.io/freesound-finder-web/.
 
 ## Layout
@@ -36,8 +37,8 @@ https://musicmyxtress.github.io/freesound-finder-web/.
   wait before a preview starts, so flicking quickly doesn't load every one.
   Leaving Safari pauses it.
 - Login: OAuth code flow with a random `state` and **PKCE (S256)** in localStorage. Freesound requires PKCE for credentials made since it was added (2026; Blake's older Tonic credential doesn't need it). The verifier goes to the Worker's `/token` with the code. Freesound's allow page lists **Deny access before Authorize!** and Enter submits Deny, so the logged-out screen warns about that. Tokens live in
-  localStorage on his phone. Refresh tokens rotate, so all renewals share one
-  promise. A failed renewal logs him out with a sentence saying so.
+  localStorage on each phone. Refresh tokens rotate, so all renewals share one
+  promise. A failed renewal logs the person out with a sentence saying so.
 - Words match the desktop app (`Words` in FreesoundApi.cs): same line,
   details, license sentences. `#word` in the search box is a tag filter.
 - Downloads save through a blob link (Safari asks, then saves to Downloads in
@@ -56,4 +57,7 @@ On Windows it launches Edge (playwright-core, channel msedge).
 
 ## Not checked by the test
 The real login round trip, VoiceOver and the braille display, iOS audio
-unlock, and Safari's download prompt. Those need Daniel's phone.
+unlock, and Safari's download prompt. The test can't reach those, but real
+use has: since December 2026 Blake and Daniel both use it comfortably on
+their own iPhones, signed in with their own accounts. After a change to any
+of those parts, ask one of them to try it on their phone.
