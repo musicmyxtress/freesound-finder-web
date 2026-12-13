@@ -333,6 +333,8 @@ $('searchForm').addEventListener('submit', e => {
   search($('query').value);
 });
 $('latest').addEventListener('click', () => { $('query').value = ''; search('', 'created_desc'); });
+// Most popular: every sound, most downloaded first.
+$('popular').addEventListener('click', () => { $('query').value = ''; search('', 'downloads_desc'); });
 
 // ---------- Details ----------
 function para(text) { const p = document.createElement('p'); p.textContent = text; return p; }

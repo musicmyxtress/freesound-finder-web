@@ -39,6 +39,9 @@ https://musicmyxtress.github.io/freesound-finder-web/.
 - Login: OAuth code flow with a random `state` and **PKCE (S256)** in localStorage. Freesound requires PKCE for credentials made since it was added (2026; Blake's older Tonic credential doesn't need it). The verifier goes to the Worker's `/token` with the code. Freesound's allow page lists **Deny access before Authorize!** and Enter submits Deny, so the logged-out screen warns about that. Tokens live in
   localStorage on each phone. Refresh tokens rotate, so all renewals share one
   promise. A failed renewal logs the person out with a sentence saying so.
+- Latest sounds and Most popular are empty searches sorted newest first
+  and most downloaded first, the same as the desktop's Control+N and
+  Control+P.
 - Words match the desktop app (`Words` in FreesoundApi.cs): same line,
   details, license sentences. `#word` in the search box is a tag filter.
 - Downloads save through a blob link (Safari asks, then saves to Downloads in

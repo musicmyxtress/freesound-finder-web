@@ -92,6 +92,11 @@ await page.click('#latest');
 await page.waitForTimeout(3000);
 ok((await vt()).startsWith('1 of'), 'Latest sounds lists sounds');
 
+// Most popular
+await page.click('#popular');
+await page.waitForTimeout(3000);
+ok((await vt()).startsWith('1 of'), 'Most popular lists sounds');
+
 // Download (shortest CC0 sound, so the file is small)
 await page.selectOption('#sort', 'duration_asc');
 await page.fill('#query', 'click');
