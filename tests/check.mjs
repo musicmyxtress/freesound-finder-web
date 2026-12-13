@@ -96,6 +96,14 @@ ok((await vt()).startsWith('1 of'), 'Latest sounds lists sounds');
 await page.click('#popular');
 await page.waitForTimeout(3000);
 ok((await vt()).startsWith('1 of'), 'Most popular lists sounds');
+ok(await page.$eval('#sort', e => e.value) === 'downloads_desc', 'Most popular sets Sort to Most downloaded');
+for (const [lic, word] of [['Attribution', ', Attribution, by'], ['Creative Commons 0', ', CC0, by']]) {
+  await page.selectOption('#license', lic);
+  await page.waitForTimeout(3000);
+  const ls = [];
+  for (let i = 0; i < 5; i++) { ls.push(await vt()); await adjust(2); }
+  ok(ls.every(l => l.includes(word)), `changing License to ${lic} re-filters Most popular`);
+}
 
 // Download (shortest CC0 sound, so the file is small)
 await page.selectOption('#sort', 'duration_asc');

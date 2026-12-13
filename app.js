@@ -220,7 +220,7 @@ player.addEventListener('error', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) player.pause(); });
 
 // ---------- Results ----------
-const S = { results: [], index: -1, count: 0, next: null, loading: null, gen: 0, label: '' };
+const S = { results: [], index: -1, count: 0, next: null, loading: null, gen: 0, label: '', searched: false, text: '' };
 const current = () => S.results[S.index];
 
 function setPicker(text) {
@@ -294,7 +294,11 @@ $('play').addEventListener('click', () => {
 });
 $('stop').addEventListener('click', () => { clearTimeout(playTimer); player.pause(); say('Stopped.'); });
 
-async function search(text, sort) {
+// stay: a License or Sort change searches again without moving focus, and
+// says the new count instead, so you stay on the list you were changing.
+async function search(text, { stay = false } = {}) {
+  S.searched = true;
+  S.text = text;
   const words = text.trim().split(/\s+/).filter(Boolean);
   const query = words.filter(w => !w.startsWith('#')).join(' ');
   const filters = words.filter(w => w.length > 1 && w.startsWith('#')).map(w => `tag:"${w.slice(1)}"`);
@@ -303,7 +307,7 @@ async function search(text, sort) {
   // An empty filter= is refused ("Invalid filter"), so it's only sent when there is one.
   let url = `${API}search/text/?query=${encodeURIComponent(query)}`;
   if (filters.length) url += `&filter=${encodeURIComponent(filters.join(' '))}`;
-  url += `&sort=${sort || $('sort').value}&page_size=30&fields=${FIELDS}`;
+  url += `&sort=${$('sort').value}&page_size=30&fields=${FIELDS}`;
 
   const gen = ++S.gen;
   S.loading = null;
@@ -320,8 +324,9 @@ async function search(text, sort) {
       return;
     }
     show(0);
+    if (stay) say(`${S.count.toLocaleString()} sounds.`);
     // Landing on the picker reads its value: the first sound and the total.
-    picker.focus();
+    else picker.focus();
   } catch (e) {
     if (gen === S.gen) say(e.message);
   }
@@ -332,9 +337,13 @@ $('searchForm').addEventListener('submit', e => {
   $('query').blur(); // closes the keyboard
   search($('query').value);
 });
-$('latest').addEventListener('click', () => { $('query').value = ''; search('', 'created_desc'); });
-// Most popular: every sound, most downloaded first.
-$('popular').addEventListener('click', () => { $('query').value = ''; search('', 'downloads_desc'); });
+// Latest and Most popular are every sound in one order. They set the Sort
+// list to match, so it shows the truth and a License change keeps the order.
+function showAll(sort) { $('query').value = ''; $('sort').value = sort; search(''); }
+$('latest').addEventListener('click', () => showAll('created_desc'));
+$('popular').addEventListener('click', () => showAll('downloads_desc'));
+// Changing License or Sort searches the current list again.
+for (const id of ['license', 'sort']) $(id).addEventListener('change', () => { if (S.searched) search(S.text, { stay: true }); });
 
 // ---------- Details ----------
 function para(text) { const p = document.createElement('p'); p.textContent = text; return p; }
